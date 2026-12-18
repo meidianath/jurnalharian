@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Harian · Coastal Bujo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Caveat (script), Plus Jakarta Sans (clean UI/body), Lora (quotes/serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           COASTAL CREAM & DUSTY BLUE DESIGN TOKENS
+           ========================================= */
+        :root {
+            --paper-bg: #F5F1E9;
+            --card-bg: #FAF7F2;
+            --desk-bg: #E8E2D6;
+            --dot-color: rgba(111, 143, 166, 0.22);
+            --dusty-blue: #6F8FA6;
+            --dusty-blue-soft: #8AA6B8;
+            --dusty-blue-tint: rgba(111, 143, 166, 0.14);
+            --warm-sand: #DFD4C4;
+            --warm-sand-soft: #ECE4D8;
+            --muted-sage: #99AC9A;
+            --soft-blush: #D8B8B0;
+            --calm-ink: #3A3632;
+            --ink-muted: #7A736A;
+            --ink-subtle: #A59D92;
+            --border-line: #E0D8CC;
+
+            /* Mood Palette (Muted Coastal Tones) */
+            --mood-happy: #E6C77E;
+            --mood-calm: #8AA6B8;
+            --mood-excited: #D8B8B0;
+            --mood-tired: #B5AFA7;
+            --mood-sad: #9AA3B2;
+            --mood-stressed: #99AC9A;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--desk-bg);
+            color: var(--calm-ink);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Real bullet journal dot-grid paper */
+        .bujo-paper {
+            background-color: var(--paper-bg);
+            background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+            background-size: 20px 20px;
+            box-shadow:
+                0 2px 6px rgba(58, 54, 50, 0.04),
+                0 20px 44px -12px rgba(58, 54, 50, 0.10);
+        }
+
+        .font-script {
+            font-family: 'Caveat', cursive;
+        }
+
+        .font-quote {
+            font-family: 'Lora', Georgia, serif;
+        }
+
+        /* Pure CSS Gingham / Plaid Dusty Blue Washi Tape */
+        .washi-tape {
+            position: relative;
+            height: 18px;
+            background-color: rgba(250, 247, 242, 0.85);
+            background-image:
+                linear-gradient(90deg, rgba(111, 143, 166, 0.32) 50%, transparent 50%),
+                linear-gradient(rgba(111, 143, 166, 0.32) 50%, transparent 50%);
+            background-size: 12px 12px;
+            box-shadow: 0 1px 3px rgba(58, 54, 50, 0.08);
+            border-left: 1px dashed rgba(111, 143, 166, 0.35);
+            border-right: 1px dashed rgba(111, 143, 166, 0.35);
+            opacity: 0.92;
+        }
+
+        /* Soft beige masking tape variant */
+        .washi-tape-sand {
+            position: relative;
+            height: 16px;
+            background-color: rgba(223, 212, 196, 0.78);
+            box-shadow: 0 1px 2px rgba(58, 54, 50, 0.08);
+            border-left: 1px dashed rgba(122, 115, 106, 0.25);
+            border-right: 1px dashed rgba(122, 115, 106, 0.25);
+        }
+
+        /* Bujo Card */
+        .bujo-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-line);
+            border-radius: 14px;
+            position: relative;
+            box-shadow: 0 2px 10px -4px rgba(58, 54, 50, 0.05);
+        }
+
+        /* Daily Journal Writing Box */
+        .journal-box {
+            background-color: #FCFBF8;
+            border: 1px solid var(--border-line);
+            border-radius: 12px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .journal-box:focus-within {
+            border-color: var(--dusty-blue);
+            box-shadow: 0 0 0 3px rgba(111, 143, 166, 0.14);
+        }
+
+        .journal-textarea {
+            width: 100%;
+            min-height: 46px;
+            background: transparent;
+            border: none;
+            resize: none;
+            overflow: hidden;
+            line-height: 1.65;
+            padding: 10px 14px;
+            color: var(--calm-ink);
+            font-size: 0.9rem;
+            display: block;
+            background-image: linear-gradient(to bottom, transparent calc(100% - 1px), rgba(224, 216, 204, 0.45) calc(100% - 1px));
+            background-size: 100% 1.65em;
+        }
+
+        .journal-textarea:focus {
+            outline: none;
+        }
+
+        .journal-textarea::placeholder {
+            color: var(--ink-subtle);
+            font-style: italic;
+        }
+
+        /* Mood circle buttons */
+        .mood-circle {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .mood-circle:hover {
+            transform: scale(1.08);
+        }
+
+        /* Active mood legend pill */
+        .mood-pill.active {
+            border-color: var(--calm-ink);
+            background-color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(58, 54, 50, 0.08);
+        }
+
+        /* Print CSS for clean A4 layout */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm 12mm;
+            }
+            body {
+                background: #FFFFFF !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .bujo-paper {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            .bujo-layout {
+                display: block !important;
+            }
+            .bujo-sidebar {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 10px !important;
+                margin-bottom: 14px !important;
+            }
+            .journal-box {
+                page-break-inside: avoid;
+                margin-bottom: 4px !important;
+            }
+            .journal-textarea {
+                min-height: 28px !important;
+                padding: 4px 10px !important;
+                font-size: 8.5pt !important;
+                line-height: 1.4 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen py-4 px-2.5 sm:py-8 sm:px-5 flex flex-col items-center">
+
+    <!-- Main Bujo Notebook Spread Container -->
+    <div class="bujo-paper w-full max-w-6xl rounded-2xl border border-[#DFD7CA] p-5 sm:p-8 lg:p-10 relative overflow-hidden">
+
+        <!-- Decorative subtle top corner washi tape -->
+        <div class="washi-tape w-28 sm:w-36 absolute -top-1 left-8 -rotate-3 pointer-events-none"></div>
+        <div class="washi-tape w-24 sm:w-32 absolute -top-1 right-10 rotate-2 pointer-events-none"></div>
+
+        <!-- =========================================
+             1. HEADER / COVER STRIP
+             ========================================= -->
+        <header class="relative pb-6 mb-7 border-b border-[var(--border-line)] flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div class="flex flex-col">
+                <div class="flex items-center gap-2">
+                    <h1 id="coverGreeting" class="font-script text-4xl sm:text-5xl lg:text-6xl font-bold text-[var(--dusty-blue)] leading-none tracking-wide">
+                        hello December
+                    </h1>
+                    <!-- Minimalist hand-drawn sparkles SVG -->
+                    <svg class="w-6 h-6 text-[var(--dusty-blue-soft)] -mt-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3l1.2 4.2L17.5 8.5l-4.3 1.3L12 14l-1.2-4.2L6.5 8.5l4.3-1.3L12 3z"/>
+                        <path d="M19 15l.6 1.8 1.9.6-1.9.6-.6 1.8-.6-1.8-1.9-.6 1.9-.6L19 15z"/>
+                    </svg>
+                </div>
+                <p class="font-quote italic text-xs sm:text-sm text-[var(--ink-muted)] mt-2 tracking-wide">
+                    new month &middot; new chapters &middot; new chances
+                    <svg class="inline-block w-3.5 h-3.5 text-[var(--soft-blush)] ml-1 -mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                </p>
+            </div>
+
+            <!-- Compact Controls -->
+            <div class="no-print flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <!-- Discreet Auto-save Indicator -->
+                <span id="saveIndicator" class="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted-sage)] opacity-0 transition-opacity duration-300 mr-1 select-none">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Tersimpan
+                </span>
+
+                <!-- Month Selector -->
+                <select id="monthSelect" aria-label="Pilih Bulan" class="bg-[#FCFBF8] border border-[var(--border-line)] text-[var(--calm-ink)] text-xs font-medium rounded-lg px-3 py-2 focus:outline-none focus:border-[var(--dusty-blue)] transition cursor-pointer">
+                    <option value="0">Januari</option>
+                    <option value="1">Februari</option>
+                    <option value="2">Maret</option>
+                    <option value="3">April</option>
+                    <option value="4">Mei</option>
+                    <option value="5">Juni</option>
+                    <option value="6">Juli</option>
+                    <option value="7">Agustus</option>
+                    <option value="8">September</option>
+                    <option value="9">Oktober</option>
+                    <option value="10">November</option>
+                    <option value="11" selected>Desember</option>
+                </select>
+
+                <!-- Year Input -->
+                <input id="yearInput" type="number" min="2000" max="2100" value="2026" aria-label="Pilih Tahun" class="w-20 bg-[#FCFBF8] border border-[var(--border-line)] text-[var(--calm-ink)] text-xs font-medium rounded-lg px-2.5 py-2 text-center focus:outline-none focus:border-[var(--dusty-blue)] transition">
+
+                <!-- Print Button -->
+                <button id="printBtn" type="button" class="inline-flex items-center gap-1.5 bg-[var(--dusty-blue)] hover:bg-[#5E7D94] text-white text-xs font-medium px-3.5 py-2 rounded-lg transition cursor-pointer active:scale-[0.98] shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+                    </svg>
+                    <span>Cetak A4</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- =========================================
+             MAIN 2-COLUMN BUJO SPREAD
+             ========================================= -->
+        <div class="bujo-layout grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- 2. LEFT / TOP BUJO SIDEBAR -->
+            <aside class="bujo-sidebar lg:col-span-4 flex flex-col gap-5">
+
+                <!-- A. GOALS CHECKLIST -->
+                <section class="bujo-card p-5 pt-6">
+                    <div class="washi-tape w-20 absolute -top-2 left-1/2 -translate-x-1/2 -rotate-1"></div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-script text-3xl font-bold text-[var(--dusty-blue)] leading-none">
+                            Goals
+                        </h2>
+                        <svg class="w-4 h-4 text-[var(--soft-blush)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6L12 2z"/>
+                        </svg>
+                    </div>
+
+                    <ul id="goalsList" class="space-y-2 mb-3">
+                        <!-- Goals injected by JS -->
+                    </ul>
+
+                    <!-- Add Goal Form -->
+                    <form id="addGoalForm" class="no-print flex items-center gap-2 pt-2 border-t border-dashed border-[var(--border-line)]">
+                        <input id="newGoalInput" type="text" placeholder="Tambah target baru..." class="flex-1 min-w-0 bg-transparent text-xs text-[var(--calm-ink)] placeholder-[var(--ink-subtle)] py-1.5 px-1 focus:outline-none">
+                        <button type="submit" aria-label="Tambah Goal" class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--dusty-blue-tint)] hover:bg-[var(--dusty-blue)] text-[var(--dusty-blue)] hover:text-white transition cursor-pointer shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                    </form>
+                </section>
+
+                <!-- B. REMINDER STICKY NOTE -->
+                <section class="relative bg-[var(--warm-sand-soft)] border border-[var(--warm-sand)] rounded-xl p-5 pt-6 shadow-sm">
+                    <div class="washi-tape-sand w-16 absolute -top-2 left-1/2 -translate-x-1/2 rotate-2"></div>
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--ink-muted)] text-center mb-2">
+                        Reminder
+                    </p>
+                    <textarea id="reminderText" rows="2" aria-label="Reminder bulanan" class="font-quote italic w-full bg-transparent text-center text-sm text-[var(--calm-ink)] resize-none focus:outline-none leading-relaxed placeholder-[var(--ink-subtle)]" placeholder="progress not perfection ♡"></textarea>
+                    <!-- Minimal coastal wave doodle -->
+                    <svg class="w-16 h-4 mx-auto mt-1 text-[var(--dusty-blue-soft)] opacity-75" viewBox="0 0 80 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+                        <path d="M2 12 C12 4, 22 4, 32 12 C42 20, 52 4, 62 12 C68 16, 74 14, 78 10"/>
+                    </svg>
+                </section>
+
+                <!-- C. MOOD TRACKER -->
+                <section class="bujo-card p-5 pt-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="font-script text-3xl font-bold text-[var(--dusty-blue)] leading-none">
+                            Mood Tracker
+                        </h2>
+                        <span class="text-[10px] font-medium text-[var(--ink-subtle)]">
+                            Pilih warna &amp; klik tanggal
+                        </span>
+                    </div>
+
+                    <!-- Mood Legend Pills -->
+                    <div id="moodLegend" class="grid grid-cols-2 gap-1.5 mb-4">
+                        <!-- Pills injected by JS -->
+                    </div>
+
+                    <!-- Numbered Circles Grid (1–31) -->
+                    <div id="moodGrid" class="grid grid-cols-7 gap-1.5">
+                        <!-- Circles injected by JS -->
+                    </div>
+                </section>
+
+                <!-- D. CURRENTLY -->
+                <section class="bujo-card p-5 pt-6">
+                    <div class="washi-tape w-16 absolute -top-2 right-6 rotate-3"></div>
+                    <h2 class="font-script text-3xl font-bold text-[var(--dusty-blue)] leading-none mb-3.5">
+                        Currently
+                    </h2>
+                    <div class="space-y-2.5 text-xs">
+                        <label class="flex items-center gap-2 border-b border-dashed border-[var(--border-line)] pb-1.5">
+                            <span class="w-16 shrink-0 font-semibold text-[var(--ink-muted)] lowercase">reading:</span>
+                            <input id="currReading" type="text" placeholder="..." class="flex-1 min-w-0 bg-transparent text-[var(--calm-ink)] placeholder-[var(--ink-subtle)] focus:outline-none">
+                        </label>
+                        <label class="flex items-center gap-2 border-b border-dashed border-[var(--border-line)] pb-1.5">
+                            <span class="w-16 shrink-0 font-semibold text-[var(--ink-muted)] lowercase">listening:</span>
+                            <input id="currListening" type="text" placeholder="..." class="flex-1 min-w-0 bg-transparent text-[var(--calm-ink)] placeholder-[var(--ink-subtle)] focus:outline-none">
+                        </label>
+                        <label class="flex items-center gap-2 border-b border-dashed border-[var(--border-line)] pb-1.5">
+                            <span class="w-16 shrink-0 font-semibold text-[var(--ink-muted)] lowercase">watching:</span>
+                            <input id="currWatching" type="text" placeholder="..." class="flex-1 min-w-0 bg-transparent text-[var(--calm-ink)] placeholder-[var(--ink-subtle)] focus:outline-none">
+                        </label>
+                        <label class="flex items-center gap-2 border-b border-dashed border-[var(--border-line)] pb-1.5">
+                            <span class="w-16 shrink-0 font-semibold text-[var(--ink-muted)] lowercase">feeling:</span>
+                            <input id="currFeeling" type="text" placeholder="..." class="flex-1 min-w-0 bg-transparent text-[var(--calm-ink)] placeholder-[var(--ink-subtle)] focus:outline-none">
+                        </label>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- 3. MAIN DAILY JOURNAL SECTION -->
+            <main class="lg:col-span-8">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-script text-3xl sm:text-4xl font-bold text-[var(--calm-ink)] leading-none">
+                            Jurnal Harian
+                        </h2>
+                        <svg class="w-5 h-5 text-[var(--dusty-blue-soft)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                        </svg>
+                    </div>
+                    <span id="entryCount" class="text-[11px] font-medium text-[var(--ink-muted)] bg-[var(--warm-sand-soft)] border border-[var(--warm-sand)] px-2.5 py-1 rounded-full">
+                        0 hari terisi
+                    </span>
+                </div>
+
+                <!-- Dynamic Date Rows Container -->
+                <section id="journalRows" class="flex flex-col space-y-2.5" aria-label="Daftar Catatan Harian">
+                    <!-- Rows injected by JavaScript -->
+                </section>
+            </main>
+        </div>
+
+        <!-- Minimal Footer -->
+        <footer class="mt-10 pt-5 border-t border-[var(--border-line)] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
+            <span class="font-quote italic">“collect beautiful moments, one day at a time”</span>
+            <span>Semua catatan otomatis tersimpan di peramban ini.</span>
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            const monthNamesID = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            const monthNamesEN = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+            const dayNamesShort = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+            // Coastal Muted Mood Palette
+            const MOODS = [
+                { id: 'happy', label: 'Happy', color: '#E6C77E' },
+                { id: 'calm', label: 'Calm', color: '#8AA6B8' },
+                { id: 'excited', label: 'Excited', color: '#D8B8B0' },
+                { id: 'tired', label: 'Tired', color: '#B5AFA7' },
+                { id: 'sad', label: 'Sad', color: '#9AA3B2' },
+                { id: 'stressed', label: 'Stressed', color: '#99AC9A' }
+            ];
+
+            // Default starter goals for a fresh month
+            const DEFAULT_GOALS = [
+                { id: 'g1', text: 'Baca buku lebih rutin', done: false },
+                { id: 'g2', text: 'Minum air yang cukup', done: false },
+                { id: 'g3', text: 'Luangkan waktu untuk diri sendiri', done: false }
+            ];
+
+            // DOM Elements
+            const monthSelect = document.getElementById('monthSelect');
+            const yearInput = document.getElementById('yearInput');
+            const coverGreeting = document.getElementById('coverGreeting');
+            const saveIndicator = document.getElementById('saveIndicator');
+            const printBtn = document.getElementById('printBtn');
+            const entryCount = document.getElementById('entryCount');
+
+            const goalsList = document.getElementById('goalsList');
+            const addGoalForm = document.getElementById('addGoalForm');
+            const newGoalInput = document.getElementById('newGoalInput');
+            const reminderText = document.getElementById('reminderText');
+            const moodLegend = document.getElementById('moodLegend');
+            const moodGrid = document.getElementById('moodGrid');
+
+            const currReading = document.getElementById('currReading');
+            const currListening = document.getElementById('currListening');
+            const currWatching = document.getElementById('currWatching');
+            const currFeeling = document.getElementById('currFeeling');
+
+            const journalRows = document.getElementById('journalRows');
+
+            // App State
+            let saveTimeout = null;
+            let activeMoodId = 'calm';
+
+            // Default view: December 2026
+            const defaultMonth = 11;
+            const defaultYear = 2026;
+            monthSelect.value = String(defaultMonth);
+            yearInput.value = String(defaultYear);
+
+            // Real today's date (falls back cleanly to Dec 18, 2026 if system matches)
+            const now = new Date();
+            const todayYear = now.getFullYear();
+            const todayMonth = now.getMonth();
+            const todayDate = now.getDate();
+
+            function getCurrentSelection() {
+                const year = parseInt(yearInput.value, 10) || defaultYear;
+                const monthIndex = parseInt(monthSelect.value, 10);
+                return { year, monthIndex };
+            }
+
+            function getStorageKey(year, monthIndex) {
+                const paddedMonth = String(monthIndex + 1).padStart(2, '0');
+                return `coastal_bujo_${year}_${paddedMonth}`;
+            }
+
+            function createEmptyMonthData() {
+                return {
+                    entries: {},
+                    goals: DEFAULT_GOALS.map(g => ({ ...g })),
+                    reminder: 'progress not perfection ♡',
+                    moods: {},
+                    currently: {
+                        reading: '',
+                        listening: '',
+                        watching: '',
+                        feeling: ''
+                    }
+                };
+            }
+
+            function loadMonthData(year, monthIndex) {
+                try {
+                    const raw = localStorage.getItem(getStorageKey(year, monthIndex));
+                    if (!raw) return createEmptyMonthData();
+                    const parsed = JSON.parse(raw);
+                    return {
+                        entries: parsed.entries || {},
+                        goals: Array.isArray(parsed.goals) ? parsed.goals : DEFAULT_GOALS.map(g => ({ ...g })),
+                        reminder: typeof parsed.reminder === 'string' ? parsed.reminder : 'progress not perfection ♡',
+                        moods: parsed.moods || {},
+                        currently: {
+                            reading: parsed.currently?.reading || '',
+                            listening: parsed.currently?.listening || '',
+                            watching: parsed.currently?.watching || '',
+                            feeling: parsed.currently?.feeling || ''
+                        }
+                    };
+                } catch (err) {
+                    console.error('Gagal memuat data:', err);
+                    return createEmptyMonthData();
+                }
+            }
+
+            function saveMonthData(year, monthIndex, data) {
+                try {
+                    localStorage.setItem(getStorageKey(year, monthIndex), JSON.stringify(data));
+                    showSaveIndicator();
+                } catch (err) {
+                    console.error('Gagal menyimpan data:', err);
+                }
+            }
+
+            function showSaveIndicator() {
+                saveIndicator.classList.remove('opacity-0');
+                saveIndicator.classList.add('opacity-100');
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(() => {
+                    saveIndicator.classList.remove('opacity-100');
+                    saveIndicator.classList.add('opacity-0');
+                }, 1500);
+            }
+
+            function getDaysInMonth(year, monthIndex) {
+                return new Date(year, monthIndex + 1, 0).getDate();
+            }
+
+            function autoResize(el, minH = 46) {
+                el.style.height = 'auto';
+                el.style.height = `${Math.max(el.scrollHeight, minH)}px`;
+            }
+
+            function updateEntryCount(entries) {
+                const count = Object.values(entries).filter(v => v && v.trim() !== '').length;
+                entryCount.textContent = `${count} hari terisi`;
+            }
+
+            // =========================================
+            // RENDER GOALS
+            // =========================================
+            function renderGoals() {
+                const { year, monthIndex } = getCurrentSelection();
+                const data = loadMonthData(year, monthIndex);
+                goalsList.innerHTML = '';
+
+                if (data.goals.length === 0) {
+                    const empty = document.createElement('li');
+                    empty.className = 'text-xs text-[var(--ink-subtle)] italic py-1';
+                    empty.textContent = 'Belum ada target bulan ini.';
+                    goalsList.appendChild(empty);
+                    return;
+                }
+
+                data.goals.forEach((goal) => {
+                    const li = document.createElement('li');
+                    li.className = 'group flex items-start gap-2.5 text-xs';
+
+                    const checkbox = document.createElement('button');
+                    checkbox.type = 'button';
+                    checkbox.setAttribute('aria-label', goal.done ? 'Batalkan selesai' : 'Tandai selesai');
+                    checkbox.className = `mt-0.5 w-4 h-4 rounded-[4px] border shrink-0 flex items-center justify-center transition cursor-pointer ${
+                        goal.done
+                            ? 'bg-[var(--dusty-blue)] border-[var(--dusty-blue)] text-white'
+                            : 'bg-white border-[#C9BFB0] hover:border-[var(--dusty-blue)]'
+                    }`;
+                    checkbox.innerHTML = goal.done
+                        ? `<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+                        : '';
+
+                    checkbox.addEventListener('click', () => {
+                        const fresh = loadMonthData(year, monthIndex);
+                        const target = fresh.goals.find(g => g.id === goal.id);
+                        if (target) target.done = !target.done;
+                        saveMonthData(year, monthIndex, fresh);
+                        renderGoals();
+                    });
+
+                    const span = document.createElement('span');
+                    span.className = `flex-1 min-w-0 leading-relaxed ${
+                        goal.done ? 'line-through text-[var(--ink-subtle)]' : 'text-[var(--calm-ink)]'
+                    }`;
+                    span.textContent = goal.text;
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.setAttribute('aria-label', 'Hapus target');
+                    delBtn.className = 'no-print opacity-0 group-hover:opacity-100 focus:opacity-100 text-[var(--ink-subtle)] hover:text-[#B46969] transition cursor-pointer px-1';
+                    delBtn.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+                    delBtn.addEventListener('click', () => {
+                        const fresh = loadMonthData(year, monthIndex);
+                        fresh.goals = fresh.goals.filter(g => g.id !== goal.id);
+                        saveMonthData(year, monthIndex, fresh);
+                        renderGoals();
+                    });
+
+                    li.appendChild(checkbox);
+                    li.appendChild(span);
+                    li.appendChild(delBtn);
+                    goalsList.appendChild(li);
+                });
+            }
+
+            // =========================================
+            // RENDER MOOD TRACKER
+            // =========================================
+            function renderMoodLegend() {
+                moodLegend.innerHTML = '';
+                MOODS.forEach((mood) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `mood-pill flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition cursor-pointer ${
+                        activeMoodId === mood.id
+                            ? 'active text-[var(--calm-ink)]'
+                            : 'border-[var(--border-line)] bg-transparent text-[var(--ink-muted)] hover:bg-white/60'
+                    }`;
+
+                    const dot = document.createElement('span');
+                    dot.className = 'w-3 h-3 rounded-sm shrink-0';
+                    dot.style.backgroundColor = mood.color;
+
+                    const label = document.createElement('span');
+                    label.textContent = mood.label;
+
+                    btn.appendChild(dot);
+                    btn.appendChild(label);
+
+                    btn.addEventListener('click', () => {
+                        activeMoodId = mood.id;
+                        renderMoodLegend();
+                    });
+
+                    moodLegend.appendChild(btn);
+                });
+            }
+
+            function renderMoodGrid() {
+                const { year, monthIndex } = getCurrentSelection();
+                const daysInMonth = getDaysInMonth(year, monthIndex);
+                const data = loadMonthData(year, monthIndex);
+                moodGrid.innerHTML = '';
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const assignedMoodId = data.moods[day];
+                    const moodObj = MOODS.find(m => m.id === assignedMoodId);
+
+                    const circle = document.createElement('button');
+                    circle.type = 'button';
+                    circle.textContent = String(day);
+                    circle.setAttribute('aria-label', `Mood tanggal ${day}`);
+                    circle.className = 'mood-circle w-8 h-8 rounded-full border text-[11px] font-medium flex items-center justify-center cursor-pointer mx-auto';
+
+                    if (moodObj) {
+                        circle.style.backgroundColor = moodObj.color;
+                        circle.style.borderColor = moodObj.color;
+                        circle.style.color = '#FFFFFF';
+                    } else {
+                        circle.style.backgroundColor = 'transparent';
+                        circle.style.borderColor = '#C9BFB0';
+                        circle.style.color = 'var(--ink-muted)';
+                    }
+
+                    circle.addEventListener('click', () => {
+                        const fresh = loadMonthData(year, monthIndex);
+                        if (fresh.moods[day] === activeMoodId) {
+                            delete fresh.moods[day];
+                        } else {
+                            fresh.moods[day] = activeMoodId;
+                        }
+                        saveMonthData(year, monthIndex, fresh);
+                        renderMoodGrid();
+                    });
+
+                    moodGrid.appendChild(circle);
+                }
+            }
+
+            // =========================================
+            // RENDER DAILY JOURNAL ROWS
+            // =========================================
+            function renderJournalRows() {
+                const { year, monthIndex } = getCurrentSelection();
+                const daysInMonth = getDaysInMonth(year, monthIndex);
+                const data = loadMonthData(year, monthIndex);
+
+                journalRows.innerHTML = '';
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateObj = new Date(year, monthIndex, day);
+                    const dayStr = String(day).padStart(2, '0');
+                    const dayName = dayNamesShort[dateObj.getDay()];
+                    const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+                    const isToday = (year === todayYear && monthIndex === todayMonth && day === todayDate);
+
+                    const box = document.createElement('div');
+                    box.className = `journal-box flex items-stretch gap-3 sm:gap-4 p-1.5 sm:p-2 ${
+                        isToday ? 'ring-1 ring-[var(--dusty-blue)] bg-[#F7F9FB]' : ''
+                    }`;
+
+                    // Date badge on left
+                    const dateCol = document.createElement('label');
+                    dateCol.setAttribute('for', `entry-${dayStr}`);
+                    dateCol.className = `w-12 sm:w-14 shrink-0 rounded-lg flex flex-col items-center justify-center py-2 select-none cursor-pointer ${
+                        isToday
+                            ? 'bg-[var(--dusty-blue)] text-white'
+                            : 'bg-[var(--warm-sand-soft)]/70 text-[var(--calm-ink)]'
+                    }`;
+
+                    const numSpan = document.createElement('span');
+                    numSpan.className = 'text-sm sm:text-base font-bold leading-none';
+                    numSpan.textContent = dayStr;
+
+                    const daySpan = document.createElement('span');
+                    daySpan.className = `text-[10px] font-medium uppercase tracking-wider mt-1 ${
+                        isToday
+                            ? 'text-blue-50'
+                            : isWeekend
+                                ? 'text-[var(--soft-blush)] font-semibold'
+                                : 'text-[var(--ink-muted)]'
+                    }`;
+                    daySpan.textContent = dayName;
+
+                    dateCol.appendChild(numSpan);
+                    dateCol.appendChild(daySpan);
+
+                    // Textarea on right
+                    const textarea = document.createElement('textarea');
+                    textarea.id = `entry-${dayStr}`;
+                    textarea.rows = 1;
+                    textarea.className = 'journal-textarea flex-1 min-w-0';
+                    textarea.value = data.entries[day] || '';
+                    textarea.placeholder = 'Ada cerita apa hari ini?';
+                    textarea.setAttribute('aria-label', `Catatan tanggal ${dayStr} ${monthNamesID[monthIndex]} ${year}`);
+
+                    textarea.addEventListener('input', () => {
+                        autoResize(textarea, 46);
+                        const fresh = loadMonthData(year, monthIndex);
+                        if (textarea.value.trim() === '') {
+                            delete fresh.entries[day];
+                        } else {
+                            fresh.entries[day] = textarea.value;
+                        }
+                        saveMonthData(year, monthIndex, fresh);
+                        updateEntryCount(fresh.entries);
+                    });
+
+                    box.appendChild(dateCol);
+                    box.appendChild(textarea);
+                    journalRows.appendChild(box);
+
+                    if (textarea.value) {
+                        requestAnimationFrame(() => autoResize(textarea, 46));
+                    }
+                }
+
+                updateEntryCount(data.entries);
+            }
+
+            // =========================================
+            // FULL SPREAD RENDER
+            // =========================================
+            function renderAll() {
+                const { year, monthIndex } = getCurrentSelection();
+                const data = loadMonthData(year, monthIndex);
+
+                // Update cover greeting: "hello December"
+                coverGreeting.textContent = `hello ${monthNamesEN[monthIndex]}`;
+
+                // Load Reminder & Currently fields
+                reminderText.value = data.reminder;
+                autoResize(reminderText, 52);
+
+                currReading.value = data.currently.reading;
+                currListening.value = data.currently.listening;
+                currWatching.value = data.currently.watching;
+                currFeeling.value = data.currently.feeling;
+
+                // Render interactive sections
+                renderGoals();
+                renderMoodLegend();
+                renderMoodGrid();
+                renderJournalRows();
+            }
+
+            // =========================================
+            // EVENT LISTENERS
+            // =========================================
+            monthSelect.addEventListener('change', renderAll);
+            yearInput.addEventListener('change', () => {
+                let y = parseInt(yearInput.value, 10);
+                if (isNaN(y) || y < 2000) y = 2000;
+                if (y > 2100) y = 2100;
+                yearInput.value = String(y);
+                renderAll();
+            });
+
+            addGoalForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = newGoalInput.value.trim();
+                if (!text) return;
+                const { year, monthIndex } = getCurrentSelection();
+                const fresh = loadMonthData(year, monthIndex);
+                fresh.goals.push({
+                    id: 'g_' + Date.now(),
+                    text,
+                    done: false
+                });
+                saveMonthData(year, monthIndex, fresh);
+                newGoalInput.value = '';
+                renderGoals();
+            });
+
+            reminderText.addEventListener('input', () => {
+                autoResize(reminderText, 52);
+                const { year, monthIndex } = getCurrentSelection();
+                const fresh = loadMonthData(year, monthIndex);
+                fresh.reminder = reminderText.value;
+                saveMonthData(year, monthIndex, fresh);
+            });
+
+            function bindCurrentlyInput(inputEl, fieldKey) {
+                inputEl.addEventListener('input', () => {
+                    const { year, monthIndex } = getCurrentSelection();
+                    const fresh = loadMonthData(year, monthIndex);
+                    fresh.currently[fieldKey] = inputEl.value;
+                    saveMonthData(year, monthIndex, fresh);
+                });
+            }
+            bindCurrentlyInput(currReading, 'reading');
+            bindCurrentlyInput(currListening, 'listening');
+            bindCurrentlyInput(currWatching, 'watching');
+            bindCurrentlyInput(currFeeling, 'feeling');
+
+            printBtn.addEventListener('click', () => window.print());
+
+            window.addEventListener('resize', () => {
+                document.querySelectorAll('.journal-textarea').forEach(el => autoResize(el, 46));
+                autoResize(reminderText, 52);
+            });
+
+            // Initial render
+            renderAll();
+        })();
+    </script>
+</body>
+</html>
